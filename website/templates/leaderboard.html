@@ -1,8 +1,9 @@
-{% extends "base.html" %} {% block title %}Schoolathon{% endblock %} 
+{% extends "base.html" %} {% block title %}RiRathon{% endblock %} 
 {% block content %}
 <!-- <div class="d-flex justify-content-end"> -->
 <div class="d-flex ">
-    <a href="{{ url_for('pages.home') }}" class="btn btn-outline-primary mb-1 me-2">Contribute</a>
+	<a href="{{ url_for('pages.home') }}" class="btn btn-outline-primary mb-1 me-2">New Program</a>
+    <a href="{{ url_for('pages.existing') }}" class="btn btn-outline-primary mb-1 me-2">Fill Existing</a>
     <a class="btn btn-primary mb-1" disabled>Leaderboard</a>
 </div>
 
@@ -11,40 +12,31 @@
 		<div class="btn btn-outline-success rounded-pill px-3 mb-2 mb-lg-0">
 			<span class="d-flex align-items-center">
 				<i class="bi bi-star-fill me-2"></i>
-				<span class="small">{{ total_contributions }} Schools Today</span>
+				<span class="small">{{ total_contributions }} Programs Today</span>
 			</span>
 		</div>
 
 		<div class="btn btn-outline-warning rounded-pill px-3 mb-2 mb-lg-0">
 			<span class="d-flex align-items-center">
 				<i class="bi bi-patch-exclamation-fill me-2"></i>
-				<span class="small">{{ incomplete_schools_count }} Schools Left</span>
+				<span class="small">{{ incomplete_schools_count }} Programs Left</span>
 			</span>
 		</div>
 
 		<div class="btn btn-outline-primary rounded-pill px-3 mb-2 mb-lg-0">
 			<span class="d-flex align-items-center">
 				<i class="bi bi-person-circle me-2"></i>
-				<span class="small">{{ current_advisors_count }} Advisors Identified</span>
+				<span class="small">{{ current_advisors_count }} Contacts Identified</span>
 			</span>
 		</div>
 
 		<div class="btn btn-outline-danger rounded-pill px-3 mb-2 mb-lg-0">
 			<span class="d-flex align-items-center">
 				<i class="bi bi-building me-2"></i>
-				<span class="small">{{ complete_schools_count }} Schools Searched</span>
+				<span class="small">{{ complete_schools_count }} Programs Searched</span>
 			</span>
 		</div>
 	</p>
-	<!-- No TABS NEEDED WHILE NOT USING TEAMS -->
-	<!-- <ul class="nav nav-tabs" id="tabs" role="tablist">
-		<li class="nav-item" role="presentation">
-			<button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab" aria-controls="users" aria-selected="true">Users</button>
-		</li>
-		<li class="nav-item" role="presentation">
-			<button class="nav-link" id="teams-tab" data-bs-toggle="tab" data-bs-target="#teams" type="button" role="tab" aria-controls="teams" aria-selected="false">Teams</button>
-		</li>
-	</ul> -->
 	<!-- Users Leaderboard-->
 	<div class="tab-content" id="tabsContent">
 		<div class="tab-pane fade show active" id="users" role="tabpanel" aria-labelledby="users-tab">
@@ -57,21 +49,6 @@
 				<tr>
 					<td>{{ user['name'] }}</td>
 					<td>{{ user['contributions'] }}</td>
-				</tr>
-				{% endfor %}
-			</table>
-		</div>
-		<!-- -->
-		<div class="tab-pane fade" id="teams" role="tabpanel" aria-labelledby="teams-tab">
-			<table class="table">
-				<tr>
-					<th>Team</th>
-					<th>Contributions</th>
-				</tr>
-				{% for index, team in top_teams.iterrows() %}
-				<tr>
-					<td>{{ team['team'] }}</td>
-					<td>{{ team['contributions'] }}</td>
 				</tr>
 				{% endfor %}
 			</table>
