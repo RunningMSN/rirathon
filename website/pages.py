@@ -1,7 +1,8 @@
 from flask import Blueprint, render_template, request, flash, jsonify
 from flask_login import login_required, current_user
 from . import db
-from .models import School, Advisor, User
+from .models import Program, Contact, User
+from .settings import RESIDENCY_OPTIONS, REGIONS, PROGRAM_TYPES, STATES
 import json
 import random
 import pandas as pd
@@ -13,8 +14,56 @@ pages = Blueprint('pages', __name__)
 @login_required
 def home():
     if request.method == 'POST':
-        school_id = request.form.get('school_id')
-        school = School.query.filter_by(school_id=school_id).first()
+        
+        new_program = Program(user_id =current_user.id,
+                              specialty=request.form.get(f"specialty"),
+                              state=STATES[request.form.get(f"state")],
+                              region=REGIONS[STATES[request.form.get(f"state")]],
+                              host_institution=request.form.get(f"host_inst"),
+                              program_name=request.form.get(f"prog_name"),
+                              website=request.form.get(f"website"),
+                              program_type=request.form.get(f"residency_type"),
+                              protected_time=request.form.get(f"protectedTime"),
+                              notes=request.form.get(f"notes"),
+                              completed=True
+                              )
+        if request.form.get('fellowCheck'):
+            new_program.fellowship_guarunteed = True
+            new_program.fellowship_description = request.form.get(f"fellowshipDescription"),
+        else:
+            new_program.fellowship_guarunteed = False
+
+        db.session.add(new_program)
+        db.session.commit()
+
+        for item in request.form:
+            if str(item).startswith("advisorRow"):
+                num = str(item).split("-")[1]
+                name = request.form.get(f"name-{num}")
+                email = request.form.get(f"email-{num}")
+                position = request.form.get(f"advisorType-{num}")
+
+                if len(email) > 0:
+                    found_contacts = True
+
+                    new_contact = Contact(program_id=new_program.program_id, name=name, email=email, position=position, user_id=current_user.id)
+                    db.session.add(new_contact)
+                    db.session.commit()
+        
+        # Add contribution count
+        current_user.contributions += 1
+        db.session.commit()
+
+    return render_template("new_program.html", user=current_user,
+                           residency_opts=RESIDENCY_OPTIONS, prog_opts=PROGRAM_TYPES,
+                           state_opts=STATES.keys())
+
+@pages.route('/existing', methods=['GET', 'POST'])
+@login_required
+def existing():
+    if request.method == 'POST':
+        program_id = request.form.get('program_id')
+        school = Program.query.filter_by(program_id=program_id).first()
 
         no_advisors_check = False
         if request.form.get('noAdvisorsCheck'):
@@ -56,14 +105,13 @@ def home():
         else:
             flash('You must either enter an advisor, or check that no advisors were found.', category='error')
 
-    incomplete_schools = School.query.filter_by(completed=False).all()
-    if len(incomplete_schools) > 0:
-        random_school = random.choice(incomplete_schools)
+    incomplete_programs = Program.query.filter_by(completed=False).all()
+    if len(incomplete_programs) > 0:
+        random_program = random.choice(incomplete_programs)
     else:
-        random_school = None
+        random_program = None
 
-    return render_template("add.html", user=current_user, curr_school=random_school)
-
+    return render_template("existing.html", user=current_user, curr_program=random_program, residency_opts=RESIDENCY_OPTIONS, prog_opts=PROGRAM_TYPES)
 
 @pages.route('/leaderboard', methods=['GET', 'POST'])
 @login_required
@@ -81,83 +129,41 @@ def leaderboard():
     top_teams = top_teams[top_teams['team'].notna() & (top_teams['team'] != "")]
     top_teams = top_teams.sort_values('contributions', ascending=False).head(20)
 
-    # Number of schools left
-    incomplete_schools_count = len(School.query.filter_by(completed=False).all())
+    # Number of programs left
+    incomplete_schools_count = len(Program.query.filter_by(completed=False).all())
 
-    # Number of schools that we already have
-    complete_schools_count = len(School.query.filter_by(completed=True).all())
-    current_advisors_count = len(Advisor.query.all())
+    # Number of programs that we already have
+    complete_schools_count = len(Program.query.filter_by(completed=True).all())
+    current_advisors_count = len(Contact.query.all())
 
     return render_template("leaderboard.html", user=current_user, top_users=top_users, 
-                           top_teams=top_teams, total_contributions=total_contributions, 
+                           total_contributions=total_contributions, 
                            incomplete_schools_count=incomplete_schools_count, 
                            complete_schools_count=complete_schools_count,
                            current_advisors_count=current_advisors_count)
 
-# @pages.route('/merge', methods=['GET', 'POST'])
-# def merge_integration():
-#     integration_sheet = pd.read_csv("/Users/daniel/Documents/schoolathon/other/NAAHP_Integration_Sheet.tsv", sep="\t")
-#     new_schools_count = 0
-#     updated_schools_count = 0
-#     new_advisor_count = 0
-#     # Iterate through sheet to update school information
-#     for idx, row in integration_sheet.iterrows():
-#         # If have an advisor 1, then need to integrate
-#         if not pd.isna(row["advisor_1"]):
-#             school_id = row["school_id"]
-#             school = School.query.filter_by(school_id=school_id).first()
-            
-#             wiki_link = ""
-#             if not pd.isna(row["wiki"]):
-#                 wiki_link=row["wiki"]
+@pages.route('/merge', methods=['GET', 'POST'])
+def merge_integration():
+    programs = pd.read_csv("/Users/daniel/Documents/rirathon/import/programs.txt", sep="\t", encoding="cp1252")
+    for idx, row in programs.iterrows():
+        new_program = Program(program_id=row['program_id'], 
+                              specialty=row['specialty'],
+                              state=row['state'],
+                              region=REGIONS[row['state']],
+                              host_institution=row['host_institution'],
+                              program_name=row['program_name'],
+                              website=row['website'],
+                              program_type=row['program_type'],
+                              completed=False)
+        db.session.add(new_program)
 
-#             # If no school, need to add in a new school
-#             if not school:
-#                 new_schools_count += 1
-#                 new_school = School(school_id=school_id,region=row["region"],state=row["state"],school_name=row["school_name"],wiki=wiki_link,community_college=row["community_college"],hbcu=row["hbcu"],msi=row["msi"],completed=1)
-#                 db.session.add(new_school)
-#                 db.session.commit()
-#             # Otherwise can add information to existing school entry
-#             else:
-#                 updated_schools_count += 1
-#                 school.completed = 1
-#                 school.community_college = row["community_college"]
-#                 school.hbcu = row["hbcu"]
-#                 school.msi = row["msi"]
-#                 if not school.notes == row["notes"]:
-#                     if not pd.isna(school.notes):
-#                         school.notes = f"{school.notes}; {row["notes"]}"
-#                     else:
-#                         school.notes = row["notes"]
-#                 db.session.commit()
+    contacts = pd.read_csv("/Users/daniel/Documents/rirathon/import/contacts.txt", sep="\t", encoding="cp1252")
+    for idx, row in contacts.iterrows():
+        new_contact = Contact(program_id=row['program_id'],
+                              name=row['name'],
+                              position=row['position'],
+                              email=row['email'])
+        db.session.add(new_contact)
+    db.session.commit()
 
-#     # Process advisors
-#     ## Start by subsetting and pivoting the dataframe
-#     advisor_cols = integration_sheet.filter(regex=r'^(school_id|advisor_|email_)').columns
-#     advisors_df = integration_sheet[advisor_cols]
-#     advisors_df = advisors_df[advisors_df["advisor_1"].str.len() > 0]
-#     advisors_df_long = (
-#         pd.wide_to_long(
-#             advisors_df,
-#             stubnames=["advisor", "email"],
-#             i="school_id",
-#             j="x",
-#             sep="_"
-#         ).reset_index()
-#     )
-#     advisors_df_long = advisors_df_long[advisors_df_long["advisor"].notna()]
-    
-#     # Iterate through to get new advisors
-#     for idx, row in advisors_df_long.iterrows():
-#         if not Advisor.query.filter_by(email=row["email"]).first():
-#             new_advisor_count += 1
-#             new_advisor = Advisor(school_id=row["school_id"], advisor_name=row["advisor"], email=row["email"], type="Pre-Health Advisor")
-#             db.session.add(new_advisor)
-#             db.session.commit()
-
-#     print("Final NAAHP Merge Statistics:")
-#     print(f"New Schools Added: {new_schools_count}")
-#     print(f"Total Schools Updated: {updated_schools_count}")
-#     print(f"New Advisors Added: {new_advisor_count}")
-
-#     return render_template("login.html", user=current_user)
+    return render_template("existing.html", user=current_user)

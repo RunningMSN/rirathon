@@ -1,4 +1,49 @@
+const inputForm = document.getElementById("inputForm");
+
+function checkComplete() {
+	console.log("test00");
+	let progName = document.getElementById("prog_name").value;
+	let hostInst = document.getElementById("host_inst").value;
+	let state = document.getElementById("state").value;
+	let resType = document.getElementById("residency_type").value;
+	let specialty = document.getElementById("specialty").value;
+	let website = document.getElementById("website").value;
+	let protectedTime = document.getElementById("protectedTime").value;
+	let contactOneEmail = document.getElementById("email-0").value;
+	let noContactsCheck = document.getElementById("noContactsCheck");
+
+	let submitButton = document.getElementById("submitButton");
+	// Check for full form completion
+	if (
+		progName.length > 0 &&
+		hostInst.length > 0 &&
+		state !== "State" &&
+		resType !== "Select a Program Type" &&
+		specialty !== "Select a Residency Type" &&
+		website.length > 0 &&
+		protectedTime.length > 0 &&
+		(contactOneEmail.length > 0 || noContactsCheck.checked)
+	) {
+		submitButton.disabled = false;
+	} else {
+		submitButton.disabled = true;
+	}
+
+	// Check to show/hide guarunteed fellowship
+	let fellowCheck = document.getElementById("fellowCheck").checked;
+	let fellowDescriptionArea = document.getElementById("fellowshipDescriptionArea");
+	if (fellowCheck) {
+		fellowDescriptionArea.classList.remove("d-none");
+	} else {
+		fellowDescriptionArea.classList.add("d-none");
+	}
+}
+inputForm.addEventListener("click", checkComplete);
+inputForm.addEventListener("input", checkComplete);
+inputForm.addEventListener("change", checkComplete);
+
 var rowCounter = 0;
+
 
 function addRow() {
 	rowCounter++;

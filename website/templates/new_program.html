@@ -1,0 +1,153 @@
+{% extends "base.html" %} {% block title %}RiRathon{% endblock %} 
+{% block content %}
+<div class="d-flex">
+    <a class="btn btn-primary mb-1 me-2" disabled>New Program</a>
+	<a href="{{ url_for('pages.existing') }}" class="btn btn-outline-primary mb-1 me-2">Fill Existing</a>
+    <a href="{{ url_for('pages.leaderboard') }}" class="btn btn-outline-primary mb-1">Leaderboard</a>
+</div>
+
+<div class="border rounded p-3 f">
+	<div class="d-flex justify-content-between">
+		<div>
+			<h4>Add a New Research in Residency Program</h4>
+			<p>
+				Please complete all this form with information about the RiR program. The submit button will become available once all fields are completed. For additional help, please click the blue information icon on the right.
+			</p>
+		</div>
+		<div style="margin-right: 10px">
+			<span role="button" tabindex="0" class="text-primary" data-bs-toggle="modal" data-bs-target="#instructionsModal">
+				<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="blue" class="bi bi-info-square-fill" viewBox="0 0 16 16">
+				<path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm8.93 4.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM8 5.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
+				</svg>
+			</span>
+		</div>
+	</div>
+	
+	<form id="inputForm" method="POST">
+		<div class="row mb-2">
+			<div class="col">
+				<input type="text" class="form-control" placeholder="Program Name" id="prog_name" name="prog_name"/>
+			</div>
+		</div>
+		<div class="row mb-2">
+			<div class="col-9">
+				<input type="text" class="form-control" placeholder="Host Institution" id="host_inst" name="host_inst"/>
+			</div>
+			<div class="col-3">
+				<select class="form-control" id="state" name="state">
+					<option value="" disabled selected hidden>State</option>
+					{% for state in state_opts %}
+						<option>{{ state }}</option>
+					{% endfor %}
+				</select>
+			</div>
+		</div>
+		<div class="row mb-2">
+			<div class="col-6">
+				<select class="form-control" id="residency_type" name="residency_type">
+					<option value="" disabled selected hidden>Select a Program Type</option>
+					{% for type in prog_opts %}
+						<option>{{ type }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div class="col-6">
+				<select class="form-control" id="specialty" name="specialty">
+					<option value="" disabled selected hidden>Select a Residency Type</option>
+					{% for residency in residency_opts %}
+						<option>{{ residency }}</option>
+					{% endfor %}
+				</select>
+			</div>
+		</div>
+		<div class="row mb-2">
+			<div class="col">
+				<input type="text" class="form-control" placeholder="Program Website" id="website" name="website"/>
+			</div>
+		</div>
+		
+		<div class="form-group">
+			<div class="form-check form-check-inline">
+				<input class="form-check-input" type="checkbox" id="fellowCheck" value="fellow" name="fellowCheck">
+				<label class="form-check-label" for="fellowCheck">Does this program offer guarunteed fellowship?</label>
+			</div>
+			<div id="fellowshipDescriptionArea" class="mb-3 d-none">
+				<textarea class="form-control" id="fellowshipDescription" name="fellowshipDescription" placeholder="How the guarunteed fellowship mechanism works?" rows="2"></textarea>
+			</div>
+
+		</div>
+
+		<div class="form-group">
+			<div class="mb-3">
+				<textarea class="form-control" id="protectedTime" name="protectedTime" placeholder="How does the protected research time work?" rows="2"></textarea>
+			</div>
+
+		</div>
+
+		<p class="mt-1 mb-1">
+			Please enter information for any program contacts.
+		</p>
+		<div id="advisorForm">
+			<div class="row mb-2">
+				<input type="hidden" id="advisorRow-0" name="advisorRow-0"/>
+				<div class="col">
+					<input type="text" class="form-control" placeholder="Name" id="name-0" name="name-0"/>
+				</div>
+				<div class="col">
+					<input type="text" class="form-control" placeholder="Email" id="email-0" name ="email-0"/>
+				</div>
+				<div class="col">
+					<select class="form-control" id="advisorType-0" name="advisorType-0">
+						<option value="" disabled selected hidden>Select a Category</option>
+						<option>Program Director</option>
+						<option>Program Administrator</option>
+						<option>Other</option>
+					</select>
+				</div>
+				<div class="col-1 d-flex align-items-center justify-content-center" style="cursor: pointer;">
+					<svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="gray" class="bi bi-plus-square" viewBox="0 0 16 16" onclick="addRow()">
+						<path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
+						<path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+					</svg>
+				</div>
+			</div>
+		</div>
+		<div class="form-group mb-3">
+			<div class="form-check form-check-inline">
+				<input class="form-check-input" type="checkbox" id="noContactsCheck" value="no_contacts" name="noContactsCheck">
+				<label class="form-check-label" for="noContactsCheck">Check if you could not find any contacts for this program.</label>
+			</div>
+		</div>
+		<div class="mb-3">
+			<label for="notesArea" class="form-label">Any Other Notes?</label>
+			<textarea class="form-control" id="notesArea" name="notes" rows="2"></textarea>
+		</div>
+		<button type="submit" class="btn btn-primary my-2" id ="submitButton" disabled>Submit</button>
+	</form>
+</div>
+
+
+
+<!-- Instructions Modal -->
+<div class="modal fade" id="instructionsModal" tabindex="-1" aria-labelledby="instructionsModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="instructionsModalLabel">Instructions</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+		1. Check <a href='https://docs.google.com/spreadsheets/d/1_vu3BorsmGJclP9X8w4UIE4GqbvcNfdJ2i1iBSOIFqY/edit?gid=0#gid=0'>health advisors contact list</a> and copy any contacts below. <br />
+		2. If no contacts in above lists, on any of these lists then search institution's website for premed/prehealth office, career services office, premed student organizations. <br />
+		3. If you cannot find a contact at all, then check the box that no advisors were found, but still submit the form so we know the institution has been looked for.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block additional_js %}
+<script src="{{ url_for('static', filename='js/add.js') }}"></script>
+{% endblock %}
