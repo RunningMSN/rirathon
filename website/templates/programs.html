@@ -1,0 +1,50 @@
+{% extends "base.html" %} {% block title %}RiRathon{% endblock %} 
+{% block content %}
+<!-- <div class="d-flex justify-content-end"> -->
+<div class="d-flex ">
+	<a href="{{ url_for('pages.home') }}" class="btn btn-outline-primary mb-1 me-2">New Program</a>
+    <a href="{{ url_for('pages.existing') }}" class="btn btn-outline-primary mb-1 me-2">Fill Existing</a>
+	<a class="btn btn-primary mb-1 me-2" disabled>Program List</a>
+    <a href="{{ url_for('pages.leaderboard') }}"class="btn btn-outline-primary mb-1" disabled>Leaderboard</a>
+</div>
+
+<div class="border rounded p-3 f">
+	<table class="table">
+		<thead>
+			<tr>
+				<th>Host Institution</th>
+				<th>Program</th>
+				<th>Specialty</th>
+				<th>Status</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for program in programs %}
+				<tr>
+					<td>
+						{{ program.host_institution }}
+					</td>
+					<td>
+						{% if program.website is not none %}
+						<a href="{{ program.website}}" target="_blank">{{ program.program_name}}</a>
+						{% else %}
+						{{ program.program_name}}
+						{% endif %}
+					</td>
+					<td>
+						{{ program.specialty }}
+					</td>
+					<td>
+						{% if program.completed %}
+							<i class="bi bi-check-lg text-success"></i>
+						{% else %}
+							<i class="bi bi-x-lg text-danger"></i>
+						{% endif %}
+					</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	
+</div>
+{% endblock %}

@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, flash, jsonify
 from flask_login import login_required, current_user
 from . import db
 from .models import Program, Contact, User
-from .settings import RESIDENCY_OPTIONS, REGIONS, PROGRAM_TYPES, STATES
+from .settings import RESIDENCY_OPTIONS, REGIONS, PROGRAM_TYPES, STATES, STATES_INVERSE
 import json
 import random
 import pandas as pd
@@ -63,55 +63,62 @@ def home():
 def existing():
     if request.method == 'POST':
         program_id = request.form.get('program_id')
-        school = Program.query.filter_by(program_id=program_id).first()
+        program = Program.query.filter_by(program_id=program_id).first()
+        program.user_id =current_user.id
+        program.specialty=request.form.get(f"specialty")
+        program.state=STATES[request.form.get(f"state")]
+        program.region=REGIONS[STATES[request.form.get(f"state")]]
+        program.host_institution=request.form.get(f"host_inst")
+        program.program_name=request.form.get(f"prog_name")
+        program.website=request.form.get(f"website")
+        program.program_type=request.form.get(f"residency_type")
+        program.protected_time=request.form.get(f"protectedTime")
+        program.notes=request.form.get(f"notes")
+        program.completed=True
+        if request.form.get('fellowCheck'):
+            program.fellowship_guarunteed = True
+            program.fellowship_description = request.form.get(f"fellowshipDescription"),
+        else:
+            program.fellowship_guarunteed = False
 
-        no_advisors_check = False
-        if request.form.get('noAdvisorsCheck'):
-            no_advisors_check = True
-        found_advisors = False
+        db.session.commit()
+        
         for item in request.form:
             if str(item).startswith("advisorRow"):
                 num = str(item).split("-")[1]
                 name = request.form.get(f"name-{num}")
                 email = request.form.get(f"email-{num}")
-                advisor_type = request.form.get(f"advisorType-{num}")
+                position = request.form.get(f"advisorType-{num}")
+                existing_id = request.form.get(f"contactId-{num}")
 
                 if len(email) > 0:
-                    found_advisors = True
+                    if existing_id:
+                        contact_lookup = Contact.query.filter_by(contact_id=existing_id).first()
+                        contact_lookup.name=name
+                        contact_lookup.email=email
+                        contact_lookup.position=position
+                    else:
+                        new_contact = Contact(program_id=program.program_id, name=name, email=email, position=position, user_id=current_user.id)
+                        db.session.add(new_contact)
 
-                    new_advisor = Advisor(school_id=school_id, advisor_name=name, email=email, type=advisor_type, user_id=current_user.id)
-                    db.session.add(new_advisor)
-                    db.session.commit()
-        
-        if found_advisors or no_advisors_check:
-            # Check Boxes
-            if request.form.get('ccCheck'):
-                school.community_college = True
-            if request.form.get('hbcuCheck'):
-                school.hbcu = True
-            if request.form.get('msiCheck'):
-                school.msi = True
-            # Notes
-            if len(request.form.get('notes')):
-                school.notes = request.form.get('notes')
-
-            school.completed = True
-            school.user_id = current_user.id
-
-            # Add contribution count
-            current_user.contributions += 1
-
-            db.session.commit()
-        else:
-            flash('You must either enter an advisor, or check that no advisors were found.', category='error')
+        # Add contribution count
+        current_user.contributions += 1
+        db.session.commit()
+                
 
     incomplete_programs = Program.query.filter_by(completed=False).all()
     if len(incomplete_programs) > 0:
         random_program = random.choice(incomplete_programs)
+        contacts = Contact.query.filter_by(program_id=random_program.program_id).all()
+
+        if len(contacts) == 0:
+                contacts = [Contact(program_id = random_program.program_id)]
     else:
         random_program = None
 
-    return render_template("existing.html", user=current_user, curr_program=random_program, residency_opts=RESIDENCY_OPTIONS, prog_opts=PROGRAM_TYPES)
+    return render_template("existing.html", user=current_user, curr_program=random_program,
+                           residency_opts=RESIDENCY_OPTIONS, prog_opts=PROGRAM_TYPES,
+                           state_opts=STATES.keys(), states_inverse=STATES_INVERSE, contacts=contacts)
 
 @pages.route('/leaderboard', methods=['GET', 'POST'])
 @login_required
@@ -141,6 +148,13 @@ def leaderboard():
                            incomplete_schools_count=incomplete_schools_count, 
                            complete_schools_count=complete_schools_count,
                            current_advisors_count=current_advisors_count)
+
+@pages.route('/programs', methods=['GET', 'POST'])
+@login_required
+def programs():
+    programs=Program.query.order_by(-Program.completed, Program.host_institution).all()
+
+    return render_template("programs.html", user=current_user, programs=programs)
 
 @pages.route('/merge', methods=['GET', 'POST'])
 def merge_integration():

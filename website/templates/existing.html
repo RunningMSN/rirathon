@@ -3,6 +3,7 @@
 <div class="d-flex">
 	<a href="{{ url_for('pages.home') }}" class="btn btn-outline-primary mb-1 me-2">New Program</a>
     <a class="btn btn-primary mb-1 me-2" disabled>Fill Existing</a>
+	<a href="{{ url_for('pages.programs') }}" class="btn btn-outline-primary mb-1 me-2" disabled>Program List</a>
     <a href="{{ url_for('pages.leaderboard') }}" class="btn btn-outline-primary mb-1">Leaderboard</a>
 </div>
 
@@ -10,9 +11,11 @@
 	{% if curr_program %}
 	<div class="d-flex justify-content-between">
 		<div>
-			<h4>{{ curr_program.host_institution }}, {{ curr_program.specialty }}</h4>
+			<h4>Complete an Existing Program</h4>
 			<p>
-				<strong>{{ curr_program.state }}, {{ curr_program.region }} Region</strong>
+				The following form is partially completed with some information about a research-in-residency program. 
+				Please review the information, update anything that is incorrect, and fill in any incomplete details. 
+				The submit button will become available once all data is entered.
 			</p>
 		</div>
 		<div style="margin-right: 10px">
@@ -23,65 +26,120 @@
 			</span>
 		</div>
 	</div>
-	
-	<form method="POST">
-		<input type="hidden" id="school_id" name="school_id" value="{{ curr_program.school_id }}" />
-		Does this school meet any of the following categories?
-		<div class="form-group">
-			<div class="form-check form-check-inline">
-				<input class="form-check-input" type="checkbox" id="ccCheck" value="cc" name="ccCheck">
-				<label class="form-check-label" for="ccCheck"><a target="_blank" href="https://en.wikipedia.org/wiki/List_of_community_colleges#United_States">Community College</a></label>
-			</div>
-			<div class="form-check form-check-inline">
-				<input class="form-check-input" type="checkbox" id="hbcuCheck" value="hbcu" name="hbcuCheck">
-				<label class="form-check-label" for="hbcuCheck"><a target="_blank" href="https://docs.google.com/spreadsheets/d/1maBQeDkv0kKDQ9FK6TPhP8qzUlqNOkGD/edit?gid=1871775294#gid=1871775294">HBCU</a></label>
-			</div>
-			<div class="form-check form-check-inline">
-				<input class="form-check-input" type="checkbox" id="msiCheck" value="msi" name="msiCheck">
-				<label class="form-check-label" for="msiCheck"><a target="_blank" href="https://cmsi.gse.rutgers.edu/sites/default/files/2025%20List%20of%20Minority%20Serving%20Insitutions%20%28MSIs%29%20-%20V1.pdf">Minority Serving Institution</a></label>
+
+	<form id="inputForm" method="POST">
+		<input type="hidden" id="program_id" name="program_id" value="{{ curr_program.program_id }}" />
+		<div class="row mb-2">
+			<div class="col">
+				<input type="text" class="form-control" placeholder="Program Name" id="prog_name" name="prog_name" value="{% if curr_program.program_name is not none %}{{curr_program.program_name}}{% endif %}"/>
 			</div>
 		</div>
+		<div class="row mb-2">
+			<div class="col-9">
+				<input type="text" class="form-control" placeholder="Host Institution" id="host_inst" name="host_inst" value="{% if curr_program.host_institution is not none %}{{curr_program.host_institution}}{% endif %}"/>
+			</div>
+			<div class="col-3">
+				<select class="form-control" id="state" name="state">
+					<option value="" disabled selected hidden>State</option>
+					{% for state in state_opts %}
+						<option value="{{ state }}" {% if states_inverse[curr_program.state] == state %}selected{% endif %}>
+							{{ state }}
+						</option>
+					{% endfor %}
+				</select>
+			</div>
+		</div>
+		<div class="row mb-2">
+			<div class="col-6">
+				<select class="form-control" id="residency_type" name="residency_type">
+					<option value="" disabled selected hidden>Select a Program Type</option>
+					{% for type in prog_opts %}
+						<option value="{{ type }}" {% if curr_program.program_type == type %}selected{% endif %}>
+							{{ type }}
+						</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div class="col-6">
+				<select class="form-control" id="specialty" name="specialty">
+					<option value="" disabled selected hidden>Select a Residency Type</option>
+					{% for residency in residency_opts %}
+						<option value="{{ residency }}" {% if curr_program.specialty == residency %}selected{% endif %}>{{ residency }}</option>
+					{% endfor %}
+				</select>
+			</div>
+		</div>
+		<div class="row mb-2">
+			<div class="col">
+				<input type="text" class="form-control" placeholder="Program Website" id="website" name="website"  value="{% if curr_program.website is not none %}{{curr_program.website}}{% endif %}"/>
+			</div>
+		</div>
+		
+		<div class="form-group">
+			<div class="form-check form-check-inline">
+				<input class="form-check-input" type="checkbox" id="fellowCheck" value="fellow" name="fellowCheck">
+				<label class="form-check-label" for="fellowCheck">Does this program offer guarunteed fellowship?</label>
+			</div>
+			<div id="fellowshipDescriptionArea" class="mb-3 d-none">
+				<textarea class="form-control" id="fellowshipDescription" name="fellowshipDescription" placeholder="How the guarunteed fellowship mechanism works?" rows="2"></textarea>
+			</div>
+
+		</div>
+
+		<div class="form-group">
+			<div class="mb-3">
+				<textarea class="form-control" id="protectedTime" name="protectedTime" placeholder="How does the protected research time work?" rows="2"></textarea>
+			</div>
+
+		</div>
+
 		<p class="mt-1 mb-1">
-			Enter advisor information if available. If no advisors found, please check the box.
+			Please enter information for any program contacts.
 		</p>
 		<div id="advisorForm">
+			{% for contact in contacts %}
 			<div class="row mb-2">
-				<input type="hidden" id="advisorRow-0" name="advisorRow-0"/>
+				<input type="hidden" id="advisorRow-{{ loop.index0 }}" name="advisorRow-{{ loop.index0 }}"/>
+				<input type="hidden" id="contactId-{{ loop.index0 }}" name="contactId-{{ loop.index0 }}" value="{{ contact.contact_id }}"/>
 				<div class="col">
-					<input type="text" class="form-control" placeholder="Advisor/Office Name" id="name-0" name="name-0"/>
+					<input type="text" class="form-control" placeholder="Name" id="name-{{ loop.index0 }}" name="name-{{ loop.index0 }}" value="{% if contact.name is not none %}{{ contact.name }}{% endif %}"/>
 				</div>
 				<div class="col">
-					<input type="text" class="form-control" placeholder="Email" id="email-0" name ="email-0"/>
+					<input type="text" class="form-control" placeholder="Email" id="email-{{ loop.index0 }}" name ="email-{{ loop.index0 }}" value="{% if contact.email is not none %}{{ contact.email }}{% endif %}"/>
 				</div>
 				<div class="col">
-					<select class="form-control" id="advisorType-0" name="advisorType-0">
+					<select class="form-control" id="advisorType-{{ loop.index0 }}" name="advisorType-{{ loop.index0 }}" value="{{ contact.position }}">
 						<option value="" disabled selected hidden>Select a Category</option>
-						<option>Pre-health Advisor</option>
-						<option>General Career Advisor</option>
-						<option>Biology Teacher</option>
-						<option>Pre-health Student Org</option>
+						<option>Program Director</option>
+						<option>Program Administrator</option>
 						<option>Other</option>
 					</select>
 				</div>
+				{% if loop.index0 == 0 %}
 				<div class="col-1 d-flex align-items-center justify-content-center" style="cursor: pointer;">
 					<svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="gray" class="bi bi-plus-square" viewBox="0 0 16 16" onclick="addRow()">
 						<path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
 						<path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
 					</svg>
 				</div>
+				{% else %}
+				<div class="col-1 d-flex align-items-center justify-content-center">
+				</div>
+				{% endif %}
 			</div>
+			{% endfor %}
 		</div>
 		<div class="form-group mb-3">
 			<div class="form-check form-check-inline">
-				<input class="form-check-input" type="checkbox" id="noAdvisorsCheck" value="no_advisors" name="noAdvisorsCheck">
-				<label class="form-check-label" for="noAdvisorsCheck">Check if you could not find any advisors for this school.</label>
+				<input class="form-check-input" type="checkbox" id="noContactsCheck" value="no_contacts" name="noContactsCheck">
+				<label class="form-check-label" for="noContactsCheck">Check if you could not find any contacts for this program.</label>
 			</div>
 		</div>
 		<div class="mb-3">
 			<label for="notesArea" class="form-label">Any Other Notes?</label>
 			<textarea class="form-control" id="notesArea" name="notes" rows="2"></textarea>
 		</div>
-		<button type="submit" class="btn btn-primary my-2">Submit</button>
+		<button type="submit" class="btn btn-primary my-2" id ="submitButton" disabled>Submit</button>
 	</form>
 	{% else %}
 	<h4>We did it! All schools have been completed.</h4>
@@ -122,9 +180,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-		1. Check <a href='https://docs.google.com/spreadsheets/d/1_vu3BorsmGJclP9X8w4UIE4GqbvcNfdJ2i1iBSOIFqY/edit?gid=0#gid=0'>health advisors contact list</a> and copy any contacts below. <br />
-		2. If no contacts in above lists, on any of these lists then search institution's website for premed/prehealth office, career services office, premed student organizations. <br />
-		3. If you cannot find a contact at all, then check the box that no advisors were found, but still submit the form so we know the institution has been looked for.
+		Coming Soon.
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -135,4 +191,7 @@
 {% endblock %}
 {% block additional_js %}
 <script src="{{ url_for('static', filename='js/add.js') }}"></script>
+<script>
+    var rowCounter = {{ contacts|length - 1 }};
+</script>
 {% endblock %}

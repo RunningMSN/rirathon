@@ -55,7 +55,7 @@ function addRow() {
 	row.innerHTML = `
 		<input type="hidden" id="advisorRow-${rowCounter}" name="advisorRow-${rowCounter}"/>
 		<div class="col">
-			<input type="text" class="form-control" placeholder="Advisor/Office Name" id="name-${rowCounter}" name="name-${rowCounter}" />
+			<input type="text" class="form-control" placeholder="Name" id="name-${rowCounter}" name="name-${rowCounter}" />
 		</div>
 		<div class="col">
 			<input type="text" class="form-control" placeholder="Email" id="email-${rowCounter}" name="email-${rowCounter}" />
@@ -63,9 +63,8 @@ function addRow() {
 		<div class="col">
 			<select class="form-control" id="advisorType-${rowCounter}" name="advisorType-${rowCounter}">
 				<option value="" disabled selected hidden>Select a Category</option>
-				<option>Pre-health Advisor</option>
-				<option>Biology Teacher</option>
-				<option>General Career Advisor</option>
+				<option>Program Director</option>
+				<option>Program Administrator</option>
 				<option>Other</option>
 			</select>
 		</div>

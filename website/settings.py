@@ -159,3 +159,5 @@ STATES = {
     "Wisconsin": "WI",
     "Wyoming": "WY",
 }
+
+STATES_INVERSE = {value: key for key, value in STATES.items()}

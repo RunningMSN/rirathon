@@ -3,6 +3,7 @@
 <div class="d-flex">
     <a class="btn btn-primary mb-1 me-2" disabled>New Program</a>
 	<a href="{{ url_for('pages.existing') }}" class="btn btn-outline-primary mb-1 me-2">Fill Existing</a>
+	<a href="{{ url_for('pages.programs') }}" class="btn btn-outline-primary mb-1 me-2" disabled>Program List</a>
     <a href="{{ url_for('pages.leaderboard') }}" class="btn btn-outline-primary mb-1">Leaderboard</a>
 </div>
 
@@ -11,7 +12,10 @@
 		<div>
 			<h4>Add a New Research in Residency Program</h4>
 			<p>
-				Please complete all this form with information about the RiR program. The submit button will become available once all fields are completed. For additional help, please click the blue information icon on the right.
+				Please complete all this form with information about the RiR program. Please confirm that the program that you are trying to submit is not already
+				in the <a href="{{ url_for('pages.programs') }}">program list</a> in a complete or incomplete state.
+				The submit button will become available once all fields are completed. 
+				For additional help, please click the blue information icon on the right.
 			</p>
 		</div>
 		<div style="margin-right: 10px">
@@ -137,9 +141,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-		1. Check <a href='https://docs.google.com/spreadsheets/d/1_vu3BorsmGJclP9X8w4UIE4GqbvcNfdJ2i1iBSOIFqY/edit?gid=0#gid=0'>health advisors contact list</a> and copy any contacts below. <br />
-		2. If no contacts in above lists, on any of these lists then search institution's website for premed/prehealth office, career services office, premed student organizations. <br />
-		3. If you cannot find a contact at all, then check the box that no advisors were found, but still submit the form so we know the institution has been looked for.
+		Coming Soon.
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
