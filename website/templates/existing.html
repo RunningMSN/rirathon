@@ -39,8 +39,10 @@
 				<input type="text" class="form-control" placeholder="Host Institution" id="host_inst" name="host_inst" value="{% if curr_program.host_institution is not none %}{{curr_program.host_institution}}{% endif %}"/>
 			</div>
 			<div class="col-3">
-				<select class="form-control" id="state" name="state">
+				<select class="form-control" id="state" name="state" autocomplete="off">
+					{% if curr_program.state is none %} 
 					<option value="" disabled selected hidden>State</option>
+					{% endif %}
 					{% for state in state_opts %}
 						<option value="{{ state }}" {% if states_inverse[curr_program.state] == state %}selected{% endif %}>
 							{{ state }}
@@ -61,8 +63,10 @@
 				</select>
 			</div>
 			<div class="col-6">
-				<select class="form-control" id="specialty" name="specialty">
+				<select class="form-control" id="specialty" name="specialty" autocomplete="off">
+					{% if curr_program.specialty is none %} 
 					<option value="" disabled selected hidden>Select a Residency Type</option>
+					{% endif %}
 					{% for residency in residency_opts %}
 						<option value="{{ residency }}" {% if curr_program.specialty == residency %}selected{% endif %}>{{ residency }}</option>
 					{% endfor %}
