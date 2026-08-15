@@ -10,9 +10,9 @@ import pandas as pd
 pages = Blueprint('pages', __name__)
 
 
-@pages.route('/', methods=['GET', 'POST'])
+@pages.route('/new_program', methods=['GET', 'POST'])
 @login_required
-def home():
+def new_program():
     if request.method == 'POST':
         
         new_program = Program(user_id =current_user.id,
@@ -22,11 +22,27 @@ def home():
                               host_institution=request.form.get(f"host_inst"),
                               program_name=request.form.get(f"prog_name"),
                               website=request.form.get(f"website"),
-                              program_type=request.form.get(f"residency_type"),
                               protected_time=request.form.get(f"protectedTime"),
                               notes=request.form.get(f"notes"),
                               completed=True
                               )
+
+        # Program types
+        if request.form.get('pstpCheck'):
+             new_program.prog_pstp = True
+        if request.form.get('starrCheck'):
+             new_program.prog_starr = True
+        if request.form.get('catCheck'):
+             new_program.prog_cat = True
+        if request.form.get('fellowshipCheck'):
+            new_program.prog_fellowship = True
+        if request.form.get('progOtherCheck'):
+             new_program.prog_other = request.form.get(f"progOther")
+
+        # Add other specialties
+        if request.form.get(f"specialty") == "Other":
+                    new_program.program_type = request.form.get(f"specialtyOther")
+
         if request.form.get('fellowCheck'):
             new_program.fellowship_guarunteed = True
             new_program.fellowship_description = request.form.get(f"fellowshipDescription"),
@@ -58,7 +74,7 @@ def home():
                            residency_opts=RESIDENCY_OPTIONS, prog_opts=PROGRAM_TYPES,
                            state_opts=STATES.keys())
 
-@pages.route('/existing', methods=['GET', 'POST'])
+@pages.route('/', methods=['GET', 'POST'])
 @login_required
 def existing():
     if request.method == 'POST':
@@ -75,11 +91,31 @@ def existing():
         program.protected_time=request.form.get(f"protectedTime")
         program.notes=request.form.get(f"notes")
         program.completed=True
+        program.review_flag=False
+
+         # Program types
+        if request.form.get('pstpCheck'):
+            program.prog_pstp = True
+        if request.form.get('starrCheck'):
+            program.prog_starr = True
+        if request.form.get('catCheck'):
+            program.prog_cat = True
+        if request.form.get('fellowshipCheck'):
+            program.prog_fellowship = True
+        if request.form.get('progOtherCheck'):
+            program.prog_other = request.form.get(f"progOther")
+        # Other specialty
+        if request.form.get(f"specialty") == "Other":
+                    program.specialty = request.form.get(f"specialtyOther")
+
         if request.form.get('fellowCheck'):
             program.fellowship_guarunteed = True
             program.fellowship_description = request.form.get(f"fellowshipDescription"),
         else:
             program.fellowship_guarunteed = False
+
+        if request.form.get('reviewFlag'):
+             program.review_flag = True
 
         db.session.commit()
         
@@ -115,6 +151,7 @@ def existing():
                 contacts = [Contact(program_id = random_program.program_id)]
     else:
         random_program = None
+        contacts = []
 
     return render_template("existing.html", user=current_user, curr_program=random_program,
                            residency_opts=RESIDENCY_OPTIONS, prog_opts=PROGRAM_TYPES,
@@ -167,8 +204,16 @@ def merge_integration():
                               host_institution=row['host_institution'],
                               program_name=row['program_name'],
                               website=row['website'],
-                              program_type=row['program_type'],
                               completed=False)
+        if row['program_pstp'] == 1:
+             new_program.prog_pstp = True
+        if row['program_starr'] == 1:
+             new_program.prog_starr = True
+        if row['program_research_categorical'] == 1:
+             new_program.prog_cat = True
+        if row['program_fellowship'] == 1:
+            new_program.prog_fellowship = True
+        print(new_program)
         db.session.add(new_program)
 
     contacts = pd.read_csv("/Users/daniel/Documents/rirathon/import/contacts.txt", sep="\t", encoding="cp1252")

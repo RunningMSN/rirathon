@@ -25,12 +25,14 @@ RESIDENCY_OPTIONS = ["Umbrella Program"] + sorted([
     "Radiology",
     "Surgery",
     "Urology",
-])
+]) + ["Other"]
 
 PROGRAM_TYPES = [
 	"PSTP",
 	"StARR",
-	"Research Categorical"
+	"Research Categorical",
+	"Fellowship",
+	"Other"
 ]
 
 REGIONS = {

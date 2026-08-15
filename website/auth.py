@@ -11,7 +11,7 @@ auth = Blueprint('auth', __name__)
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for('pages.home'))
+        return redirect(url_for('pages.existing'))
     
     if request.method == 'POST':
         email = request.form.get('email')
@@ -20,7 +20,7 @@ def login():
         if user:
             if check_password_hash(user.fruit_password, fruit_password):
                 login_user(user, remember=True)
-                return redirect(url_for('pages.home'))
+                return redirect(url_for('pages.existing'))
             else:
                 flash('Incorrect fruit, try again.', category='error')
         else:
@@ -54,6 +54,6 @@ def register():
             db.session.commit()
             login_user(new_user, remember=True)
             flash('Account created!', category='success')
-            return redirect(url_for('pages.home'))
+            return redirect(url_for('pages.existing'))
 
     return render_template("register.html", user=current_user)
