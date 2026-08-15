@@ -1,8 +1,8 @@
 {% extends "base.html" %} {% block title %}Research-in-Residency{% endblock %} 
 {% block content %}
 <div class="d-flex">
-	<a href="{{ url_for('pages.home') }}" class="btn btn-outline-primary mb-1 me-2">New Program</a>
     <a class="btn btn-primary mb-1 me-2" disabled>Fill Existing</a>
+	<a href="{{ url_for('pages.new_program') }}" class="btn btn-outline-primary mb-1 me-2">New Program</a>
 	<a href="{{ url_for('pages.programs') }}" class="btn btn-outline-primary mb-1 me-2" disabled>Program List</a>
     <a href="{{ url_for('pages.leaderboard') }}" class="btn btn-outline-primary mb-1">Leaderboard</a>
 </div>
@@ -52,17 +52,33 @@
 			</div>
 		</div>
 		<div class="row mb-2">
-			<div class="col-6">
-				<select class="form-control" id="residency_type" name="residency_type">
-					<option value="" disabled selected hidden>Select a Program Type</option>
-					{% for type in prog_opts %}
-						<option value="{{ type }}" {% if curr_program.program_type == type %}selected{% endif %}>
-							{{ type }}
-						</option>
-					{% endfor %}
-				</select>
+			<div class="col-12">
+				Select a Program Type:
+				<div class="form-check form-check-inline">
+					<input class="form-check-input" type="checkbox" id="pstpCheck" value="true" name="pstpCheck" {% if curr_program.prog_pstp %}checked{% endif %}>
+					<label class="form-check-label" for="pstpCheck">PSTP</label>
+				</div>
+				<div class="form-check form-check-inline">
+					<input class="form-check-input" type="checkbox" id="starrCheck" value="true" name="starrCheck" {% if curr_program.prog_starr%}checked{% endif %}>
+					<label class="form-check-label" for="starrCheck">StARR</label>
+				</div>
+				<div class="form-check form-check-inline">
+					<input class="form-check-input" type="checkbox" id="catCheck" value="true" name="catCheck" {% if curr_program.prog_cat %}checked{% endif %}>
+					<label class="form-check-label" for="catCheck">Research Categorical</label>
+				</div>
+				<div class="form-check form-check-inline">
+					<input class="form-check-input" type="checkbox" id="fellowshipCheck" value="true" name="fellowshipCheck" {% if curr_program.prog_fellowship %}checked{% endif %}>
+					<label class="form-check-label" for="fellowshipCheck">Fellowship</label>
+				</div>
+				<div class="form-check form-check-inline">
+					<input class="form-check-input" type="checkbox" id="progOtherCheck" value="true" name="progOtherCheck">
+					<label class="form-check-label" for="progOtherCheck">Other</label>
+				</div>
 			</div>
-			<div class="col-6">
+			<div class="col-12">
+				<input type="text" class="form-control mt-2 mb-2 d-none" placeholder="Enter Program Type" id="progOther" name="progOther"/>
+			</div>
+			<div class="col-12">
 				<select class="form-control" id="specialty" name="specialty" autocomplete="off">
 					{% if curr_program.specialty is none %} 
 					<option value="" disabled selected hidden>Select a Residency Type</option>
@@ -71,6 +87,10 @@
 						<option value="{{ residency }}" {% if curr_program.specialty == residency %}selected{% endif %}>{{ residency }}</option>
 					{% endfor %}
 				</select>
+				
+			</div>
+			<div class="col-12 mt-2">
+				<input type="text" class="form-control d-none" placeholder="Enter Specialty" id="specialtyOther" name="specialtyOther"/>
 			</div>
 		</div>
 		<div class="row mb-2">
@@ -143,10 +163,16 @@
 			<label for="notesArea" class="form-label">Any Other Notes?</label>
 			<textarea class="form-control" id="notesArea" name="notes" rows="2"></textarea>
 		</div>
+		<div class="form-group mb-3">
+			<div class="form-check form-check-inline">
+				<input class="form-check-input" type="checkbox" id="reviewFlag" value="review_flag" name="reviewFlag">
+				<label class="form-check-label" for="reviewFlag">Check if you feel this program is <strong>outside the scope</strong> of this database and would like it reviewed by career development.</label>
+			</div>
+		</div>
 		<button type="submit" class="btn btn-primary my-2" id ="submitButton" disabled>Submit</button>
 	</form>
 	{% else %}
-	<h4>We did it! All schools have been completed.</h4>
+	<h4>We did it! All programs have been completed.</h4>
 	<p>
 		Thank you so much for your help with this initiative. 
 		<br />

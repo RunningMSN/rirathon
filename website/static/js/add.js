@@ -1,16 +1,16 @@
 const inputForm = document.getElementById("inputForm");
 
 function checkComplete() {
-	console.log("test00");
 	let progName = document.getElementById("prog_name").value;
 	let hostInst = document.getElementById("host_inst").value;
 	let state = document.getElementById("state").value;
-	let resType = document.getElementById("residency_type").value;
+	// let resType = document.getElementById("residency_type").value;
 	let specialty = document.getElementById("specialty").value;
 	let website = document.getElementById("website").value;
 	let protectedTime = document.getElementById("protectedTime").value;
 	let contactOneEmail = document.getElementById("email-0").value;
 	let noContactsCheck = document.getElementById("noContactsCheck");
+	let reviewCheck = document.getElementById("reviewFlag");
 
 	let submitButton = document.getElementById("submitButton");
 	// Check for full form completion
@@ -18,7 +18,7 @@ function checkComplete() {
 		progName.length > 0 &&
 		hostInst.length > 0 &&
 		state !== "State" &&
-		resType !== "Select a Program Type" &&
+		// resType !== "Select a Program Type" &&
 		specialty !== "Select a Residency Type" &&
 		website.length > 0 &&
 		protectedTime.length > 0 &&
@@ -37,6 +37,28 @@ function checkComplete() {
 	} else {
 		fellowDescriptionArea.classList.add("d-none");
 	}
+
+	// Check for adding other program type
+	let progOtherCheck = document.getElementById("progOtherCheck");
+	let progOther = document.getElementById("progOther");
+
+	if (progOtherCheck.checked) {
+		progOther.classList.remove("d-none")
+	} else {
+		progOther.classList.add("d-none")
+	}
+
+	// Check for adding other specialty type
+	let specialtyType = document.getElementById("specialty");
+	let specialtyOther = document.getElementById("specialtyOther");
+
+	if (specialtyType.value == "Other") {
+		specialtyOther.classList.remove("d-none");
+		console.log('rm');
+	} else {
+		specialtyOther.classList.add("d-none");
+	}
+
 }
 inputForm.addEventListener("click", checkComplete);
 inputForm.addEventListener("input", checkComplete);

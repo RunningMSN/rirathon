@@ -1,8 +1,8 @@
 {% extends "base.html" %} {% block title %}Research-in-Residency{% endblock %} 
 {% block content %}
 <div class="d-flex">
-    <a class="btn btn-primary mb-1 me-2" disabled>New Program</a>
 	<a href="{{ url_for('pages.existing') }}" class="btn btn-outline-primary mb-1 me-2">Fill Existing</a>
+    <a class="btn btn-primary mb-1 me-2" disabled>New Program</a>
 	<a href="{{ url_for('pages.programs') }}" class="btn btn-outline-primary mb-1 me-2" disabled>Program List</a>
     <a href="{{ url_for('pages.leaderboard') }}" class="btn btn-outline-primary mb-1">Leaderboard</a>
 </div>
@@ -47,21 +47,43 @@
 			</div>
 		</div>
 		<div class="row mb-2">
-			<div class="col-6">
-				<select class="form-control" id="residency_type" name="residency_type">
-					<option value="" disabled selected hidden>Select a Program Type</option>
-					{% for type in prog_opts %}
-						<option>{{ type }}</option>
-					{% endfor %}
-				</select>
+			<div class="col-12">
+				Select a Program Type:
+				<div class="form-check form-check-inline">
+					<input class="form-check-input" type="checkbox" id="pstpCheck" value="true" name="pstpCheck">
+					<label class="form-check-label" for="pstpCheck">PSTP</label>
+				</div>
+				<div class="form-check form-check-inline">
+					<input class="form-check-input" type="checkbox" id="starrCheck" value="true" name="starrCheck">
+					<label class="form-check-label" for="starrCheck">StARR</label>
+				</div>
+				<div class="form-check form-check-inline">
+					<input class="form-check-input" type="checkbox" id="catCheck" value="true" name="catCheck">
+					<label class="form-check-label" for="catCheck">Research Categorical</label>
+				</div>
+				<div class="form-check form-check-inline">
+					<input class="form-check-input" type="checkbox" id="fellowshipCheck" value="true" name="fellowshipCheck">
+					<label class="form-check-label" for="fellowshipCheck">Fellowship</label>
+				</div>
+				<div class="form-check form-check-inline">
+					<input class="form-check-input" type="checkbox" id="progOtherCheck" value="true" name="progOtherCheck">
+					<label class="form-check-label" for="progOtherCheck">Other</label>
+				</div>
 			</div>
-			<div class="col-6">
+			<div class="col-12">
+				<input type="text" class="form-control mt-2 mb-2 d-none" placeholder="Enter Program Type" id="progOther" name="progOther"/>
+			</div>
+			<div class="col-12">
 				<select class="form-control" id="specialty" name="specialty">
 					<option value="" disabled selected hidden>Select a Residency Type</option>
 					{% for residency in residency_opts %}
 						<option>{{ residency }}</option>
 					{% endfor %}
 				</select>
+				
+			</div>
+			<div class="col-12 mt-2">
+				<input type="text" class="form-control d-none" placeholder="Enter Specialty" id="specialtyOther" name="specialtyOther"/>
 			</div>
 		</div>
 		<div class="row mb-2">
